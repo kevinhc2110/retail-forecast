@@ -41,7 +41,7 @@ export function ForecastsTab({ run }: Props) {
         <ForecastChart data={selected} name={productMap[pid]?.name ?? pid} />
       )}
 
-      {selected.length === 0 && <p style={{ color: "#666" }}">Sin pronósticos. Primero "Entrenar Modelo" y luego "Generar Pronóstico"..</p>}
+      {selected.length === 0 && <p style={{ color: "#666" }}>Sin pronósticos aún. Ejecutá primero Entrenar y luego Generar.</p>}
 
       <details style={{ marginTop: 20 }}>
         <summary style={{ cursor: "pointer", fontWeight: 600 }}>Datos Crudos</summary>
