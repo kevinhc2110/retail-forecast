@@ -17,3 +17,7 @@ class ForecastResultRepository(ABC):
     @abstractmethod
     async def get_latest_by_product(self, product_id: str) -> ForecastResult | None:
         ...
+
+    @abstractmethod
+    async def get_all(self) -> list[ForecastResult]:
+        ...

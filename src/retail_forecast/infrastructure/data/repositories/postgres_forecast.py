@@ -45,6 +45,17 @@ class PostgresForecastResultRepository(ForecastResultRepository):
         rows = await self.db.fetch(
             """
             SELECT * FROM forecast_results
+            WHERE product_id = $1 AND forecast_date >= CURRENT_DATE
+            ORDER BY forecast_date ASC
+            LIMIT 1
+            """,
+            product_id,
+        )
+        if rows:
+            return _row_to_result(rows[0])
+        rows = await self.db.fetch(
+            """
+            SELECT * FROM forecast_results
             WHERE product_id = $1
             ORDER BY forecast_date DESC
             LIMIT 1
@@ -52,3 +63,9 @@ class PostgresForecastResultRepository(ForecastResultRepository):
             product_id,
         )
         return _row_to_result(rows[0]) if rows else None
+
+    async def get_all(self) -> list[ForecastResult]:
+        rows = await self.db.fetch(
+            "SELECT * FROM forecast_results ORDER BY product_id, forecast_date"
+        )
+        return [_row_to_result(r) for r in rows]

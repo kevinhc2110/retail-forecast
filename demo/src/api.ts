@@ -19,7 +19,7 @@ export const api = {
     list: () => get<Product[]>("/products/"),
   },
   forecasts: {
-    list: () => get<ForecastResult[]>("/forecasts/"),
+    list: (product_id?: string) => get<ForecastResult[]>(`/forecasts/${product_id ? `?product_id=${product_id}` : ""}`),
     train: () => post("/forecasts/train"),
     generate: () => post("/forecasts/generate"),
   },

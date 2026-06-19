@@ -1,3 +1,5 @@
+from datetime import date
+
 from fastapi import APIRouter, Depends
 
 from retail_forecast.api.dependencies import get_database, get_redis_pool
@@ -16,9 +18,15 @@ router = APIRouter(prefix="/forecasts", tags=["forecasts"])
 
 
 @router.get("/")
-async def list_forecasts(db: PostgresDatabase = Depends(get_database)):
+async def list_forecasts(
+    product_id: str | None = None,
+    db: PostgresDatabase = Depends(get_database),
+):
     repo = PostgresForecastResultRepository(db)
-    products = await PostgresSalesDataRepository(db).get_all_products()
+    if product_id:
+        return await repo.get_by_product(product_id, date.min, date.max)
+    sales_repo = PostgresSalesDataRepository(db)
+    products = await sales_repo.get_all_products()
     results = []
     for pid in products:
         r = await repo.get_latest_by_product(pid)
