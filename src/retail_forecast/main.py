@@ -6,6 +6,7 @@ from fastapi import FastAPI
 from retail_forecast.api.routers.forecasts import router as forecasts_router
 from retail_forecast.api.routers.ingestion import router as ingestion_router
 from retail_forecast.api.routers.planning import router as planning_router
+from retail_forecast.api.routers.products import router as products_router
 from retail_forecast.infrastructure.settings import settings
 from retail_forecast.infrastructure.data.postgres import PostgresDatabase
 
@@ -30,3 +31,4 @@ app = FastAPI(
 app.include_router(forecasts_router)
 app.include_router(planning_router)
 app.include_router(ingestion_router)
+app.include_router(products_router)

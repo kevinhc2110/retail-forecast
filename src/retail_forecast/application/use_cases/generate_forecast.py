@@ -62,9 +62,16 @@ class GenerateForecast:
             residuals = y - train_preds
             rmse = float(np.sqrt(np.mean(residuals**2))) if len(residuals) > 0 else 0.0
 
+            fut_start = end + timedelta(days=1)
+            fut_end = end + timedelta(days=self.horizon_days)
+            existing = await self.forecast_repo.get_by_product(pid, fut_start, fut_end)
+            existing_dates = {r.forecast_date for r in existing}
+
             fut_preds = await self.engine.predict(X[-self.horizon_days:])
             for i, qty in enumerate(fut_preds):
                 forecast_date = end + timedelta(days=i + 1)
+                if forecast_date in existing_dates:
+                    continue
                 predicted_qty = max(0, float(qty))
                 result = ForecastResult(
                     product_id=pid,

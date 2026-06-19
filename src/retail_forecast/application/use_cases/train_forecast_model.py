@@ -40,6 +40,11 @@ class TrainForecastModel:
 
         for product_id in product_ids:
             pid = str(product_id)
+
+            last_train = await self.model_repo.get_last_train_date(pid)
+            if last_train is not None and last_train >= end:
+                continue
+
             records = await self.sales_repo.get_by_product(pid, start, end)
             if len(records) < 30:
                 continue
@@ -53,6 +58,7 @@ class TrainForecastModel:
 
             model_str = self.engine.model_to_string()
             await self.model_repo.save(pid, model_str, self.engine.model_version)
+            await self.model_repo.set_last_train_date(pid, end)
 
             train_preds = await self.engine.predict(X)
             residuals = y - train_preds

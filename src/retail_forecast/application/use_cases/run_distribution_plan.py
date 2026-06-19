@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from retail_forecast.domain.repositories.distribution_plan import DistributionPlanRepository
 from retail_forecast.domain.repositories.production_plan import ProductionPlanRepository
 from retail_forecast.domain.services.distribution_planner import DistributionPlanner
@@ -19,10 +21,12 @@ class RunDistributionPlan:
         self.planner = planner or DefaultDistributionPlanner()
 
     async def execute(self) -> str:
-        from datetime import date, timedelta
-
         today = date.today()
         week_start = today - timedelta(days=today.weekday())
+
+        existing_dist = await self.dist_repo.get_by_week(week_start)
+        if existing_dist:
+            return "already_distributed"
 
         production_plans = await self.plan_repo.get_by_week(week_start)
         if not production_plans:

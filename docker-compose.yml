@@ -81,5 +81,14 @@ services:
 
     restart: unless-stopped
 
+  demo:
+    build: ./demo
+    container_name: retail-forecast-demo
+    ports:
+      - "5173:80"
+    depends_on:
+      - app
+    restart: unless-stopped
+
 volumes:
   postgres_data:

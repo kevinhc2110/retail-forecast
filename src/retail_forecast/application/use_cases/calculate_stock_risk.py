@@ -1,3 +1,5 @@
+from datetime import date, timedelta
+
 from retail_forecast.domain.repositories.forecast import ForecastResultRepository
 from retail_forecast.domain.repositories.inventory import InventoryRepository
 from retail_forecast.domain.repositories.product import ProductRepository
@@ -29,7 +31,14 @@ class CalculateStockRisk:
         if not products:
             return "no_products"
 
+        today = date.today()
+
         for product in products:
+            existing = await self.risk_repo.get_by_product(product.id)
+            if existing is not None and existing.calculated_at is not None:
+                if existing.calculated_at.date() == today:
+                    continue
+
             forecast = await self.forecast_repo.get_latest_by_product(product.id)
             if forecast is None:
                 continue
