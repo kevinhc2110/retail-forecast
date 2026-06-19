@@ -1,0 +1,46 @@
+[project]
+name = "retail-forecast"
+version = "0.1.0"
+description = ""
+authors = [
+    {name = "Kevin Herrera",email = "114835840+kevinhc2110@users.noreply.github.com"}
+]
+readme = "README.md"
+requires-python = ">=3.13"
+
+dependencies = [
+    "fastapi>=0.136.3,<0.137.0",
+    "uvicorn>=0.48.0,<0.49.0",
+    "httpx>=0.28.1,<0.29.0",
+    "pydantic-settings>=2.14.1,<3.0.0",
+    "python-multipart>=0.0.30,<0.0.31",
+    "numpy>=2.4.6,<3.0.0",
+    "pandas>=2.2.0,<3.0.0",
+    "lightgbm>=4.5.0,<5.0.0",
+    "asyncpg>=0.31.0,<0.32.0",
+    "anyio>=4.10.0,<5.0.0",
+    "arq>=0.26.0",
+    "redis>=5.0.0",
+    "requests>=2.32.0,<3.0.0"
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8.0.0,<9.0.0",
+    "pytest-asyncio>=0.25.0,<1.0.0",
+    "pytest-mock>=3.14.0,<4.0.0",
+]
+
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools]
+package-dir = {"" = "src"}
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+testpaths = ["tests"]

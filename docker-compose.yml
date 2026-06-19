@@ -1,0 +1,85 @@
+services:
+  db:
+    build: ./db
+    container_name: retail-forecast-db
+    restart: unless-stopped
+
+    environment:
+      POSTGRES_USER: ${postgres_user}
+      POSTGRES_PASSWORD: ${postgres_password}
+      POSTGRES_DB: ${postgres_db}
+
+    ports:
+      - "5432:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql
+      - ./db/seed.sql:/docker-entrypoint-initdb.d/seed.sql   # runs after init.sql on first start
+
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${postgres_user} -d ${postgres_db}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  redis:
+    image: redis:7-alpine
+    container_name: retail-forecast-redis
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 5s
+      timeout: 3s
+      retries: 5
+
+  app:
+    build: .
+    container_name: retail-forecast-app
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    ports:
+      - "8000:8000"
+
+    env_file: .env
+
+    environment:
+      redis_url: redis://redis:6379/0
+
+    volumes:
+      - .:/app
+
+    restart: unless-stopped
+
+  worker:
+    build: .
+    container_name: retail-forecast-worker
+
+    depends_on:
+      db:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+
+    env_file: .env
+
+    environment:
+      redis_url: redis://redis:6379/0
+
+    volumes:
+      - .:/app
+
+    command:
+      ["uv", "run", "arq", "retail_forecast.infrastructure.worker.settings.WorkerSettings"]
+
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
