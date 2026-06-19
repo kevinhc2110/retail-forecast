@@ -54,6 +54,9 @@ class TrainForecastModel:
             if len(X) == 0 or len(y) == 0:
                 continue
 
+            if len(X) > len(y):
+                X = X[:len(y)]
+
             await self.engine.train(X, y)
 
             model_str = self.engine.model_to_string()

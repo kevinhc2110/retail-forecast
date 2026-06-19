@@ -58,3 +58,13 @@ Run worker: `arq retail_forecast.infrastructure.worker.settings.WorkerSettings`
 
 - `lightgbm>=4.5` + `pandas>=2.2` added to `pyproject.toml` for forecasting pipeline.
 - No linter/formatter/typechecker configured.
+
+## Previous session fixes (June 2026)
+
+- **build_target alignment**: was slicing from wrong end (`target[:n]`); fixed to `shifted.iloc[self.max_lag:].values` so y[0] aligns with X[0] (predicts horizon days ahead of last lag point). X truncated to `X[:len(y)]` in `TrainForecastModel`.
+- **_make_records date overflow**: used `date(2026, 1, d+1)` which breaks past day 31; fixed to `timedelta(days=i)` in test helpers and conftest.
+- **Empty records in feature engineering**: `_to_series` now returns `pd.Series(dtype="float64")` on empty input.
+- **Engine mock array sizes**: `predict` mocks in tests now use `side_effect` lambdas returning arrays matching input length.
+- **Model validation tests removed**: StockRisk and ProductionPlan use bare `str` fields (no constrained enums), so `test_invalid_level`/`test_invalid_status` were removed.
+- **API test mocks**: `test_calculate_risk` side_effect had insufficient entries for all DB queries; `test_upsert_inventory` mock row was missing `product_id`.
+- **Warnings cleaned**: sync methods (`load_from_string`, `model_to_string`) mocked as `Mock()` instead of `AsyncMock()` to avoid "coroutine was never awaited" warnings.

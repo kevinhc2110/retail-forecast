@@ -14,6 +14,7 @@ docker compose up --build
 - **Demo UI** → <http://localhost:5173>
 
 Seed data (5 products, 1825 sales rows) loads automatically on first database start.
+Confidence intervals are computed as ±1.96 × RMSE of training residuals.
 
 ## Pipeline
 
@@ -27,7 +28,7 @@ Each step can be triggered via API or runs automatically on the arq cron schedul
 | 05:00 | Run production plan      | `POST /plans/run-production`   |
 | 06:00 | Run distribution plan    | `POST /plans/run-distribution` |
 
-Duplicate runs within the same day/week are automatically skipped.
+All steps include duplicate-run prevention (check last_train_date, existing dates, today/week checks).
 
 ## Architecture
 
@@ -49,7 +50,8 @@ src/retail_forecast/
 
 ### Forecasts
 
-- `GET /forecasts/` — latest forecast per product
+- `GET /forecasts/` — next upcoming forecast per product (closest future date)
+- `GET /forecasts/?product_id=xxx` — full 30-day forecast series for a product
 - `POST /forecasts/train` — train LightGBM model
 - `POST /forecasts/generate` — generate 30-day forecast
 
@@ -89,6 +91,6 @@ src/retail_forecast/
 ```bash
 uv sync                        # install deps
 uv run uvicorn retail_forecast.main:app --reload --port 8000
-uv run pytest                  # run tests
+uv run pytest -v                  # run 99 tests
 uv run python scripts/generate_seed.py > db/seed.sql
 ```

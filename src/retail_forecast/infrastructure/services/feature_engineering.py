@@ -14,6 +14,8 @@ class DefaultFeatureEngineeringService(FeatureEngineeringService):
         self.rolling_windows = rolling_windows or [7, 30]
 
     def _to_series(self, records: list[SalesRecord]) -> pd.Series:
+        if not records:
+            return pd.Series(dtype="float64")
         df = pd.DataFrame([r.model_dump() for r in records])
         df["sale_date"] = pd.to_datetime(df["sale_date"])
         df = df.set_index("sale_date").sort_index()
@@ -38,5 +40,5 @@ class DefaultFeatureEngineeringService(FeatureEngineeringService):
 
     def build_target(self, records: list[SalesRecord], horizon: int = 1) -> np.ndarray:
         series = self._to_series(records)
-        target = series.shift(-horizon).dropna().values
-        return target[:len(target) - self.max_lag + 1] if self.max_lag > 1 else target
+        shifted = series.shift(-horizon)
+        return shifted.iloc[self.max_lag:].dropna().values
